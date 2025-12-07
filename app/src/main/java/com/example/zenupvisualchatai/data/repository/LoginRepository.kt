@@ -1,4 +1,4 @@
-/*package com.example.zenupvisualchatai.data.repository
+package com.example.zenupvisualchatai.data.repository
 
 import com.example.zenupvisualchatai.data.api.endpoints.ZenUpApi
 import com.example.zenupvisualchatai.data.model.requests.LoginRequest
@@ -8,8 +8,8 @@ import com.example.zenupvisualchatai.data.network.retrofit.ApiClient
 class LoginRepository {
     private val apiService: ZenUpApi = ApiClient.api
 
-    suspend fun login(email: String, senha: String): LoginResponse {
-        val request = LoginRequest(email = email, senha = senha)
+    suspend fun login(email: String, password: String): LoginResponse {
+        val request = LoginRequest(email = email, senha = password)
 
         val response = apiService.login(request)
 
@@ -21,4 +21,4 @@ class LoginRepository {
             )
         }
     }
-}*/
+}
