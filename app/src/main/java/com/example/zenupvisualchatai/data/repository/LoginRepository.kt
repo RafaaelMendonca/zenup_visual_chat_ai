@@ -8,8 +8,8 @@ import com.example.zenupvisualchatai.data.network.retrofit.ApiClient
 class LoginRepository {
     private val apiService: ZenUpApi = ApiClient.api
 
-    suspend fun login(email: String, password: String): LoginResponse {
-        val request = LoginRequest(email = email, senha = password)
+    suspend fun login(email: String, senha: String): LoginResponse {
+        val request = LoginRequest(email = email, senha = senha)
 
         val response = apiService.login(request)
 

@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.zenupvisualchatai.presentation.chat.ChatScreen
 import com.example.zenupvisualchatai.presentation.chat.ChatViewModel
+import com.example.zenupvisualchatai.presentation.login.LoginScreen
+import com.example.zenupvisualchatai.presentation.login.LoginViewModel
 import com.example.zenupvisualchatai.presentation.registro.RegistroScreen
 import com.example.zenupvisualchatai.presentation.registro.RegistroViewModel
 
@@ -30,8 +32,22 @@ class MainActivity : ComponentActivity() {
 
                     NavHost(
                         navController = navController,
-                        startDestination = "registroDiario"    // depois podemos trocar para "login" ou outra
+                        startDestination = "login"    // depois podemos trocar para "login" ou outra
                     ) {
+
+                        composable("login") {
+                            val loginViewModel = LoginViewModel()
+
+                            LoginScreen(
+                                viewModel = loginViewModel,
+                                onLoginSucesso =  {usuarioId ->
+                                    registroViewModel.setUsuarioId(usuarioId)
+                                    navController.navigate("registroDiario") {
+                                        popUpTo("registroDiario") { inclusive = true}
+                                    }
+                                }
+                            )
+                        }
 
                         composable("registroDiario") {
                             RegistroScreen(

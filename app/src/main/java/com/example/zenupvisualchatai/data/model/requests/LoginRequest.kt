@@ -1,5 +1,6 @@
 package com.example.zenupvisualchatai.data.model.requests
 
 data class LoginRequest(
-    val chave: String
+    val senha: String,
+    val email: String,
 )
