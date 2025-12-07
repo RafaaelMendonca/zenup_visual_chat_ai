@@ -1,4 +1,4 @@
-package com.example.zenupvisualchatai.data.repository
+/*package com.example.zenupvisualchatai.data.repository
 
 import com.example.zenupvisualchatai.data.api.endpoints.ZenUpApi
 import com.example.zenupvisualchatai.data.model.requests.LoginRequest
@@ -21,4 +21,4 @@ class LoginRepository {
             )
         }
     }
-}
+}*/
