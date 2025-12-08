@@ -1,37 +1,28 @@
 package com.example.zenupvisualchatai.data.network.retrofit
 
-import com.example.zenupvisualchatai.data.model.requests.ChatRequest
-import com.example.zenupvisualchatai.data.model.requests.LoginRequest
-import com.example.zenupvisualchatai.data.model.requests.RegristroDiarioRequest
-import com.example.zenupvisualchatai.data.model.responses.ChatResponse
-import com.example.zenupvisualchatai.data.model.responses.LoginResponse
-import com.example.zenupvisualchatai.data.model.responses.RegristroDiarioResponse
-import com.example.zenupvisualchatai.data.model.responses.ResumoResponse
-import retrofit2.Response
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.Path
+import com.example.zenupvisualchatai.data.api.endpoints.ZenUpApi
+import com.example.zenupvisualchatai.data.network.okHttp.provideOkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
-interface ZenUpApi {
+object ApiClient {
 
-    @POST("api/login")
-    suspend fun login(
-        @Body req: LoginRequest
-    ): Response<LoginResponse>
+    // IMPORTANTE: use sempre o IP do host do PC para o emulador
+    private const val BASE_URL = "http://10.0.2.2:3000/"
 
-    @POST("api/chat")
-    suspend fun chat(
-        @Body req: ChatRequest
-    ): Response<ChatResponse>
+    // Token recebido no login e reutilizado nas chamadas seguintes
+    var authToken: String? = null
 
-    @POST("api/registro_diario")
-    suspend fun registrarDiario(
-        @Body req: RegristroDiarioRequest
-    ): Response<RegristroDiarioResponse>
+    private val client by lazy {
+        provideOkHttpClient { authToken }
+    }
 
-    @GET("api/resumo/{id_usuario}")
-    suspend fun resumo(
-        @Path("id_usuario") id: Long
-    ): Response<ResumoResponse>
+    val api: ZenUpApi by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(ZenUpApi::class.java)
+    }
 }

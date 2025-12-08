@@ -1,6 +1,5 @@
 package com.example.zenupvisualchatai.presentation.registro
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -8,16 +7,12 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,30 +22,15 @@ fun RegistroScreen(
 ) {
     val state = viewModel.uiState
 
-    // Quando der sucesso, você pode reagir aqui (ex: mostrar toast, navegar, etc)
     LaunchedEffect(state.sucesso) {
         if (state.sucesso) {
-            // Aqui você pode navegar pra outra tela se quiser
-            // depois de consumir o sucesso:
+            // aqui você pode navegar ou limpar sucesso se quiser
             // viewModel.limparSucesso()
         }
     }
 
-    Scaffold(
-        topBar = {
-            SmallTopAppBar(
-                title = { Text("Registro Diário") },
-                navigationIcon = {
-                    IconButton(onClick = onVoltar) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Voltar"
-                        )
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
+    // 👉 Sem topBar, só o conteúdo
+    Scaffold { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -59,6 +39,26 @@ fun RegistroScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
+
+            // ===== TOPO (substitui o SmallTopAppBar) =====
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 24.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onVoltar) {
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Voltar"
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Registro Diário",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
 
             Text(
                 text = "Como você está hoje?",
@@ -77,7 +77,7 @@ fun RegistroScreen(
                 value = state.humor.toFloat(),
                 onValueChange = { viewModel.onHumorChange(it.toInt()) },
                 valueRange = 0f..10f,
-                steps = 10 - 1,
+                steps = 9,
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
@@ -98,7 +98,7 @@ fun RegistroScreen(
                 value = state.energia.toFloat(),
                 onValueChange = { viewModel.onEnergiaChange(it.toInt()) },
                 valueRange = 0f..10f,
-                steps = 10 - 1,
+                steps = 9,
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
@@ -119,7 +119,7 @@ fun RegistroScreen(
                 value = state.estresse.toFloat(),
                 onValueChange = { viewModel.onEstresseChange(it.toInt()) },
                 valueRange = 0f..10f,
-                steps = 10 - 1,
+                steps = 9,
                 modifier = Modifier.fillMaxWidth()
             )
             Text(
