@@ -10,7 +10,6 @@ class LoginRepository {
 
     suspend fun login(email: String, senha: String): LoginResponse {
         val request = LoginRequest(email = email, senha = senha)
-
         val response = apiService.login(request)
 
         if (response.isSuccessful) {

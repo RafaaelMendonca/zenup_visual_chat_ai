@@ -11,7 +11,7 @@ import retrofit2.http.*
 interface ZenUpApi {
 
     // LOGIN DO USUÁRIO (email + senha)
-    @POST("api/login")
+    @POST("api/mobile/login")
     suspend fun login(@Body req: LoginRequest): Response<LoginResponse>
 
     // LOGIN TÉCNICO DO CHAT (chave)
