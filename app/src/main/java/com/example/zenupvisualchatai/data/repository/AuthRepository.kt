@@ -1,10 +1,12 @@
-package com.example.zenupvisualchatai.data.repository
+package com.example.zenupvisualchatai.data.network.retrofit
 
 import com.example.zenupvisualchatai.data.api.endpoints.ZenUpApi
+import com.example.zenupvisualchatai.data.network.okHttp.provideOkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import com.example.zenupvisualchatai.data.model.requests.LoginRequest
 import com.example.zenupvisualchatai.data.model.responses.LoginResponse
-import com.example.zenupvisualchatai.data.network.retrofit.ApiClient
-import okio.IOException
+import java.io.IOException
 
 class AuthRepository (
     private val apiService: ZenUpApi = ApiClient.api

@@ -37,6 +37,7 @@ class MainActivity : ComponentActivity() {
 
                         composable("login") {
                             val loginViewModel = LoginViewModel()
+                            val registroViewModel = RegistroViewModel()
 
                             LoginScreen(
                                 viewModel = loginViewModel,

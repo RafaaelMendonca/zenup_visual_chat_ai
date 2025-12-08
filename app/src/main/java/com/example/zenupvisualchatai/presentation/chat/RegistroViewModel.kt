@@ -12,11 +12,15 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 data class RegistroUiState(
+    val humor: Int = 5,
+    val energia: Int = 5,
+    val estresse: Int = 5,
+    val dataRegistro: LocalDate = LocalDate.now(),
+    val usuarioId: Long? = null,
     val isLoading: Boolean = false,
     val error: String? = null,
     val sucesso: Boolean = false,
-    val registroCriado: RegristroDiarioResponse? = null,
-    val usuarioId: Long = 0L
+    val ultimoRegistro: RegristroDiarioResponse? = null
 )
 
 class RegistroViewModel(
@@ -26,7 +30,29 @@ class RegistroViewModel(
     var uiState by mutableStateOf(RegistroUiState())
         private set
 
-    fun registrarCheckIn(mensagem: String) {
+    // ===== Handlers dos sliders =====
+    fun onHumorChange(valor: Int) {
+        uiState = uiState.copy(humor = valor.coerceIn(0, 10))
+    }
+
+    fun onEnergiaChange(valor: Int) {
+        uiState = uiState.copy(energia = valor.coerceIn(0, 10))
+    }
+
+    fun onEstresseChange(valor: Int) {
+        uiState = uiState.copy(estresse = valor.coerceIn(0, 10))
+    }
+
+    // ===== Chamada para registrar no backend =====
+    fun registrarDiario() {
+        val usuarioId = uiState.usuarioId
+        if (usuarioId == null) {
+            uiState = uiState.copy(
+                error = "Usuário não encontrado. Faça login novamente."
+            )
+            return
+        }
+
         viewModelScope.launch {
             uiState = uiState.copy(
                 isLoading = true,
@@ -36,17 +62,17 @@ class RegistroViewModel(
 
             try {
                 val request = RegristroDiarioRequest(
-                    mensagem = mensagem,
-                    dataRegistro = LocalDate.now().toString(), // ajuste se precisar
-                    usuarioId = uiState.usuarioId
+                    humor = uiState.humor,
+                    energia = uiState.energia,
+                    estresse = uiState.estresse
                 )
 
-                val response = repository.registrarCheckIn(request)
+                val resposta = repository.registrarCheckIn(request)
 
                 uiState = uiState.copy(
                     isLoading = false,
                     sucesso = true,
-                    registroCriado = response
+                    ultimoRegistro = resposta
                 )
             } catch (e: Exception) {
                 uiState = uiState.copy(
@@ -57,11 +83,16 @@ class RegistroViewModel(
         }
     }
 
+    // ===== Utilitários =====
     fun setUsuarioId(id: Long) {
         uiState = uiState.copy(usuarioId = id)
     }
 
     fun limparErro() {
         uiState = uiState.copy(error = null)
+    }
+
+    fun limparSucesso() {
+        uiState = uiState.copy(sucesso = false)
     }
 }

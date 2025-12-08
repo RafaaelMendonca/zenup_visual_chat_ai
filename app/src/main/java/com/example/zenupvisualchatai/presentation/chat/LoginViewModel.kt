@@ -60,8 +60,6 @@ class LoginViewModel(
                 ApiClient.authToken = resposta.token
 
                 uiState = uiState.copy(
-                    isLoading = false,
-                    sucesso = true,
                     token = resposta.token,
                     usuarioId = resposta.id
                 )

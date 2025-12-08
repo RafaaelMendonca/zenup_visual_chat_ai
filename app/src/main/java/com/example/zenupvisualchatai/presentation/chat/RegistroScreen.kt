@@ -6,7 +6,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,32 +26,20 @@ fun RegistroScreen(
     onVoltar: () -> Unit
 ) {
     val state = viewModel.uiState
-    var mensagem by remember { mutableStateOf("") }
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    // mostra erro / sucesso
-    LaunchedEffect(state.error, state.sucesso) {
-        state.error?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.limparErro()
-        }
+    // Quando der sucesso, você pode reagir aqui (ex: mostrar toast, navegar, etc)
+    LaunchedEffect(state.sucesso) {
         if (state.sucesso) {
-            snackbarHostState.showSnackbar("Registro criado com sucesso!")
-            mensagem = ""
+            // Aqui você pode navegar pra outra tela se quiser
+            // depois de consumir o sucesso:
+            // viewModel.limparSucesso()
         }
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = "Registro diário",
-                        fontSize = 50.sp,
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                },
+            SmallTopAppBar(
+                title = { Text("Registro Diário") },
                 navigationIcon = {
                     IconButton(onClick = onVoltar) {
                         Icon(
@@ -57,63 +49,113 @@ fun RegistroScreen(
                     }
                 }
             )
-        },
-        containerColor = Color(0xFFF8F1FF) // fundo rosinha parecido com o projeto antigo
+        }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start
         ) {
 
-            // textos de topo
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Como você está hoje?",
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Escreva um pouco sobre o seu dia.",
-                    fontSize = 14.sp,
-                    textAlign = TextAlign.Center
-                )
-            }
+            Text(
+                text = "Como você está hoje?",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(bottom = 16.dp)
+            )
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // área grande do diário
-            OutlinedTextField(
-                value = mensagem,
-                onValueChange = { mensagem = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                placeholder = { Text("Digite aqui seu registro diário...") },
-                minLines = 8,
-                maxLines = 10
+            // ===== HUMOR =====
+            Text(
+                text = "Humor: ${state.humor}",
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            Slider(
+                value = state.humor.toFloat(),
+                onValueChange = { viewModel.onHumorChange(it.toInt()) },
+                valueRange = 0f..10f,
+                steps = 10 - 1,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = "0 = muito ruim, 10 = excelente",
+                fontSize = 12.sp,
+                color = Color.Gray
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // botão registrar
+            // ===== ENERGIA =====
+            Text(
+                text = "Energia: ${state.energia}",
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            Slider(
+                value = state.energia.toFloat(),
+                onValueChange = { viewModel.onEnergiaChange(it.toInt()) },
+                valueRange = 0f..10f,
+                steps = 10 - 1,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = "0 = exausto, 10 = cheio de energia",
+                fontSize = 12.sp,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ===== ESTRESSE =====
+            Text(
+                text = "Estresse: ${state.estresse}",
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+            Slider(
+                value = state.estresse.toFloat(),
+                onValueChange = { viewModel.onEstresseChange(it.toInt()) },
+                valueRange = 0f..10f,
+                steps = 10 - 1,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = "0 = tranquilo, 10 = muito estressado",
+                fontSize = 12.sp,
+                color = Color.Gray
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // ===== Mensagens de erro/sucesso =====
+            if (state.error != null) {
+                Text(
+                    text = state.error ?: "",
+                    color = Color.Red,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+
+            if (state.sucesso) {
+                Text(
+                    text = "Registro salvo com sucesso!",
+                    color = Color(0xFF2E7D32),
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // ===== Botão de registrar =====
             Button(
-                onClick = {
-                    if (mensagem.isNotBlank() && !state.isLoading) {
-                        viewModel.registrarCheckIn(mensagem)
-                    }
-                },
+                onClick = { viewModel.registrarDiario() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(24.dp),
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp),
                 enabled = !state.isLoading
             ) {
                 if (state.isLoading) {
